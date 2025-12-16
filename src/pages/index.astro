@@ -1,4 +1,15 @@
 ---
+import '../styles/global.css';
+import VillagerCard from '../components/VillagerCard.astro';
+// TODO: Fetch your data here in the frontmatter
+// Example:
+// const seasons = ['Spring', 'Summer', 'Fall', 'Winter'];
+// const days = Array.from({ length: 28 }, (_, i) => i + 1);
+
+// TODO: Handle form submission / query params for search
+// const searchQuery = Astro.url.searchParams.get('q') || '';
+// const selectedSeason = Astro.url.searchParams.get('season') || 'Spring';
+// const selectedDay = Astro.url.searchParams.get('day') || '1';
 
 ---
 
@@ -6,11 +17,212 @@
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="manifest" href="/manifest.json">
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>Stardew Search</title>
 	</head>
-	<body>
-		<h1>Astro</h1>
+	<body class="min-h-screen bg-[#f5e6d3] dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-300 container mx-auto">
+		
+		<!-- Header -->
+		<header class="flex items-center justify-between px-6 py-4">
+			<div class="flex items-center gap-3">
+				<!-- Stardew-style star icon -->
+				<svg class="w-8 h-8 text-green-600 dark:text-green-400" viewBox="0 0 24 24" fill="currentColor">
+					<path d="M12 2L14.5 8.5L21 9.5L16 14L17.5 21L12 17.5L6.5 21L8 14L3 9.5L9.5 8.5L12 2Z"/>
+					<circle cx="7" cy="5" r="1.5" opacity="0.6"/>
+					<circle cx="17" cy="5" r="1" opacity="0.6"/>
+					<circle cx="19" cy="12" r="1.5" opacity="0.6"/>
+				</svg>
+				<h1 class="text-2xl font-bold text-green-700 dark:text-green-400">Stardew Search</h1>
+			</div>
+			
+			<!-- Theme Toggle Button -->
+			<!-- TODO: Wire up theme toggle functionality with JavaScript -->
+			<button 
+				id="theme-toggle"
+				class="w-10 h-10 rounded-full border-2 border-green-600/30 dark:border-green-400/30 flex items-center justify-center hover:bg-green-100 dark:hover:bg-slate-800 transition-colors"
+				aria-label="Toggle theme"
+			>
+				<!-- Sun icon (shown in dark mode) -->
+				<svg class="w-5 h-5 hidden dark:block text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+				</svg>
+				<!-- Moon icon (shown in light mode) -->
+				<svg class="w-5 h-5 block dark:hidden text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+				</svg>
+			</button>
+		</header>
+
+		<!-- Main Content -->
+		<main class="mx-auto px-4 py-6 container">
+			<!-- Search Card -->
+			<div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+				<h2 class="text-lg font-bold text-green-700 dark:text-green-400 mb-6">Get information about your favorite Stardew Valley villagers!</h2>
+				
+				<!-- Search Input Section -->
+				<div class="mb-6">
+					<label for="search-input" class="block text-sm font-semibold mb-2">Search By Villager Name</label>
+					
+					<!-- TODO: Make this a form that submits to handle search -->
+					<!-- <form method="GET" action="/"> -->
+					<div class="flex gap-3">
+						<div class="relative flex-1">
+							<input 
+								type="text" 
+								id="search-input"
+								name="q"
+								placeholder="Search by villager name..."
+								class="w-full px-4 py-3 pr-10 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+							/>
+							<!-- Search icon inside input -->
+							<svg class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+							</svg>
+						</div>
+						<button 
+							type="submit"
+							class="px-6 py-3 bg-green-700 hover:bg-green-800 text-white font-medium rounded-lg flex items-center gap-2 transition-colors" onclick="searchVillager()"
+						>
+							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+							</svg>
+							Search
+						</button>
+					</div>
+					<!-- </form> -->
+				</div>
+
+
+				<h2 class="text-lg font-bold text-green-700 dark:text-green-400 mb-6">Find out upcoming birthdays!</h2>
+				<!-- Dropdowns Row -->
+				<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+					
+					<!-- Season Dropdown -->
+					<div>
+						
+						<label for="season-select" class="block text-sm font-semibold mb-2">Season</label>
+						<div class="relative">
+							<select 
+								id="season-select"
+								name="season"
+								class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+							>
+								<!-- TODO: Loop through seasons from your data -->
+								<!-- {seasons.map(season => <option value={season}>{season}</option>)} -->
+								<option value="spring">🌸 Spring</option>
+								<option value="summer" selected>☀️ Summer</option>
+								<option value="fall">🍂 Fall</option>
+								<option value="winter">❄️ Winter</option>
+							</select>
+							<!-- Dropdown arrow -->
+							<svg class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+							</svg>
+						</div>
+					</div>
+
+					<!-- Day of Season Dropdown -->
+					<div>
+						<label for="day-select" class="block text-sm font-semibold mb-2">Day of Season</label>
+						<div class="relative">
+							<select 
+								id="day-select"
+								name="day"
+								class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+							>
+								<!-- TODO: Loop through days 1-28 from your data -->
+								<!-- {days.map(day => <option value={day}>Day {day}</option>)} -->
+								<option value="1">Day 1</option>
+								<option value="2">Day 2</option>
+								<option value="3">Day 3</option>
+								<option value="4">Day 4</option>
+								<option value="5" selected>Day 5</option>
+								<option value="6">Day 6</option>
+								<option value="7">Day 7</option>
+								<!-- ... more days ... -->
+								<option value="28">Day 28</option>
+							</select>
+							<!-- Dropdown arrow -->
+							<svg class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+							</svg>
+						</div>
+					</div>
+				</div>
+
+				<!-- Current Selection Display -->
+				<div class="bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600 p-4">
+					<h3 class="text-sm font-medium text-green-700 dark:text-green-400 mb-3">Current Selection:</h3>
+					<div class="space-y-1">
+						<!-- TODO: Display actual selected values from your state -->
+						<p class="text-sm">
+							<span class="text-green-600 dark:text-green-400">Season:</span> 
+							<span class="ml-1">☀️ Summer</span>
+						</p>
+						<p class="text-sm">
+							<span class="text-green-600 dark:text-green-400">Day:</span> 
+							<span class="ml-1">5</span>
+						</p>
+					</div>
+				</div>
+
+			</div>
+
+			<VillagerCard villagerName="Abigail" />
+
+		</main>
+
+		<!-- Footer / Mode Indicator -->
+		<footer class="fixed bottom-0 left-0 right-0 py-4 text-center">
+			<p class="text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center gap-2">
+				<!-- Sun icon for day mode -->
+				<span class="dark:hidden">☀️</span>
+				<!-- Moon icon for night mode -->
+				<span class="hidden dark:inline">🌙</span>
+				<span class="dark:hidden">Day mode enabled</span>
+				<span class="hidden dark:inline">Night mode enabled</span>
+			</p>
+		</footer>
+
+		<!-- Theme Toggle Script -->
+		<!-- TODO: You may want to move this to a separate .js file or use Astro's client-side scripting -->
+		<script is:inline>
+			// Check for saved theme preference or default to system preference
+			const getThemePreference = () => {
+				if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+					return localStorage.getItem('theme');
+				}
+				return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			};
+
+			const setTheme = (theme) => {
+				if (theme === 'dark') {
+					document.documentElement.classList.add('dark');
+				} else {
+					document.documentElement.classList.remove('dark');
+				}
+				localStorage.setItem('theme', theme);
+			};
+
+			// Set initial theme
+			setTheme(getThemePreference());
+
+			// Toggle theme on button click
+			document.getElementById('theme-toggle')?.addEventListener('click', () => {
+				const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+				setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+			});
+
+			function searchVillager() {
+				const searchInput = document.getElementById('search-input');
+				const searchValue = (searchInput).value;
+				return searchValue;
+			}
+
+			const villagersName = searchVillager() ?? 'Abigail';
+		</script>
+
 	</body>
 </html>

@@ -1,0 +1,87 @@
+---
+const { villagerName } = Astro.props;
+
+import { getVillagerData } from '../lib/getdata';
+import VillagerScheduleCard from './VillagerScheduleCard.astro';
+import GiftTabs from './GiftTabs.astro';
+import GiftPanel from './GiftPanel.astro';
+
+const villagerData = await getVillagerData(villagerName);
+
+const emptyGifts = { loved: [], liked: [], neutral: [], disliked: [], hated: [] };
+---
+
+{villagerData ? (
+  <!-- Success: Show villager card -->
+  <div class="villager-card bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 space-y-4">
+    
+    <!-- Header Row: Image + Info on left, Gift Tabs on right -->
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+      
+      <!-- Left: Image + Basic Info -->
+      <div class="flex items-center gap-4">
+        <img 
+          src={villagerData.image_url} 
+          alt={villagerData.name} 
+          class="w-16 h-16 rounded-full border-2 border-green-200 dark:border-green-800 shadow-sm" 
+        />
+        <div>
+          <h3 class="text-xl font-bold text-green-700 dark:text-green-400">{villagerData.name}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            🎂 {villagerData.birthday?.season} {villagerData.birthday?.day}
+          </p>
+          {villagerData.marriageable && (
+            <p class="text-sm text-pink-500 dark:text-pink-400">
+              💍 Marriageable
+            </p>
+          )}
+        </div>
+      </div>
+      
+      <!-- Right: Gift Preference Tabs -->
+      <div class="flex flex-col items-start sm:items-end gap-1">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Gift Preferences</span>
+        <GiftTabs 
+          gifts={villagerData.gifts ?? emptyGifts} 
+          villagerName={villagerData.name ?? ''} 
+        />
+      </div>
+    </div>
+
+    <!-- Gift Panel (content for selected tab) -->
+    <GiftPanel 
+      gifts={villagerData.gifts ?? emptyGifts} 
+      villagerName={villagerData.name ?? ''} 
+    />
+
+    <!-- Schedule Accordion -->
+    <VillagerScheduleCard 
+      schedule={villagerData.schedule ?? {}} 
+      villagerName={villagerData.name ?? ''} 
+    />
+
+  </div>
+) : (
+  <!-- Error: Villager not found -->
+  <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
+    <p class="text-red-600 dark:text-red-400 font-medium">
+      😢 Villager "{villagerName}" not found
+    </p>
+    <p class="text-sm text-red-500 dark:text-red-500 mt-2">
+      Check the spelling and try again. Names are case-sensitive (try "Abigail" not "abigail").
+    </p>
+  </div>
+)}
+
+<style>
+  .villager-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .villager-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+  .dark .villager-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+</style>

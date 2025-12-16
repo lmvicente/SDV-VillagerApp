@@ -1,0 +1,134 @@
+---
+import type { Schedule } from '../lib/types/villagertype';
+
+interface Props {
+  schedule: Schedule;
+  villagerName: string;
+}
+
+const { schedule, villagerName } = Astro.props;
+
+// Define seasons with emojis
+const seasons = [
+  { key: 'Spring', emoji: '🌸', label: 'Spring' },
+  { key: 'Summer', emoji: '☀️', label: 'Summer' },
+  { key: 'Fall', emoji: '🍂', label: 'Fall' },
+  { key: 'Winter', emoji: '❄️', label: 'Winter' },
+  { key: 'Marriage', emoji: '💍', label: 'Marriage' },
+] as const;
+
+// Filter to only seasons that have data
+const availableSeasons = seasons.filter(s => schedule[s.key as keyof Schedule]?.length);
+---
+
+<h3 class="text-lg font-bold text-green-700 dark:text-green-400 mb-2">Seasonal Schedule</h3>
+<div class="schedule-accordion space-y-2">
+  {availableSeasons.map((season, index) => (
+    <div class="accordion-item bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+      
+      <!-- Accordion Header -->
+      <button
+        type="button"
+        class="accordion-trigger w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+        data-accordion={`${villagerName}-${season.key}`}
+        aria-expanded={index === 0 ? 'true' : 'false'}
+      >
+        <span class="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-100">
+          <span class="text-lg">{season.emoji}</span>
+          {season.label}
+          <span class="text-xs text-slate-400 dark:text-slate-500">
+            ({schedule[season.key as keyof Schedule]?.length} schedules)
+          </span>
+        </span>
+        
+        <!-- Chevron icon -->
+        <svg 
+          class={`accordion-icon w-5 h-5 text-slate-400 transition-transform duration-200 ${index === 0 ? 'rotate-180' : ''}`}
+          fill="none" 
+          stroke="currentColor" 
+          viewBox="0 0 24 24"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+      
+      <!-- Accordion Content -->
+      <div 
+        class={`mt-3 accordion-content ${index === 0 ? '' : 'hidden'}`}
+        data-content={`${villagerName}-${season.key}`}
+      >
+        <div class="px-4 pb-4 space-y-3">
+          {schedule[season.key as keyof Schedule]?.map((block) => (
+            <div class="bg-slate-50 dark:bg-slate-700/50 rounded-lg p-3">
+              <!-- Schedule Block Name (e.g., "Rain (Option 1)", "Friday") -->
+              <h4 class="text-sm font-semibold text-green-700 dark:text-green-400 mb-2 flex items-center gap-2">
+                <span class="w-2 h-2 bg-green-500 rounded-full flex-shrink-0"></span>
+                {block.name}
+              </h4>
+              
+              <!-- Time entries -->
+              <div class="space-y-1">
+                {block.entries.map((entry) => (
+                  <div class="flex flex-col sm:flex-row sm:gap-3 text-sm py-1.5 border-b border-slate-200 dark:border-slate-600 last:border-0">
+                    <span class="font-mono text-green-600 dark:text-green-400 sm:w-20 flex-shrink-0 font-medium">
+                      {entry.time}
+                    </span>
+                    <span class="text-slate-600 dark:text-slate-300">
+                      {entry.location}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<!-- Client-side accordion functionality -->
+<script>
+  document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      const accordionId = trigger.getAttribute('data-accordion');
+      const content = document.querySelector(`[data-content="${accordionId}"]`);
+      const icon = trigger.querySelector('.accordion-icon');
+      const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+      
+      if (!content || !icon) return;
+      
+      // Toggle state
+      trigger.setAttribute('aria-expanded', (!isExpanded).toString());
+      content.classList.toggle('hidden', isExpanded);
+      icon.classList.toggle('rotate-180', !isExpanded);
+    });
+  });
+</script>
+
+<style>
+  .accordion-item {
+    transition: box-shadow 0.2s;
+  }
+  .accordion-item:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+  .dark .accordion-item:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+  
+  .accordion-content {
+    animation: slideDown 0.2s ease-out;
+  }
+  
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
